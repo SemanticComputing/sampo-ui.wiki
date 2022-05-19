@@ -1,6 +1,6 @@
 ### Contents
-1. <a href="intro">What is Sampo-UI?</a>
-1. <a href="design">Design principles</a>
+1. <a href="#intro">What is Sampo-UI?</a>
+1. <a href="#design">Design principles</a>
 
 <a name="intro" />
 
