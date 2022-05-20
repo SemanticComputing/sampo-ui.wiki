@@ -173,6 +173,8 @@ There are two different map components defined in Sampo-UI:
 * `LeafletMap`
 * `Deck`
 
+`leafletMap` component renders a map with clickable leaflets. An example of a `leafletMap` component can be seen [here](https://sampo-ui.demo.seco.cs.aalto.fi/en/perspective2/faceted-search/production_places). 
+
 Example `LeafletMap` configuration:
 ```
 "lastKnownLocations": {
@@ -195,6 +197,10 @@ Example `LeafletMap` configuration:
 }
 ```
 
+`Deck` component renders a map a configurable layer over it. The `Deck` component can be configured to have a heatmap layer or arc layer where 3D arcs are drown over the map.
+
+An example of a heatmap `Deck` component can be seen [here](https://sampo-ui.demo.seco.cs.aalto.fi/en/perspective2/faceted-search/production_places_heatmap). 
+
 Example heatmap `Deck` configuration:
 ```
 "placesMsProducedHeatmap": {
@@ -213,7 +219,9 @@ Example heatmap `Deck` configuration:
 }
 ```
 
-Example arc `Deck` configuration:
+An example of a arc layer `Deck` component can be seen [here](https://sampo-ui.demo.seco.cs.aalto.fi/en/perspective2/faceted-search/migrations). 
+
+Example arc layer `Deck` configuration:
 ```
 "placesMsMigrations": {
     "tabID": 6,
@@ -397,9 +405,135 @@ Example bar chart `ApexCharts` configuration without the option for user to show
 
 #### Line charts
 
+An example of a `ApexCharts` component with two stacked line charts can be seen [here](https://sampo-ui.demo.seco.cs.aalto.fi/en/perspective2/faceted-search/production_dates).
 
+Example `ApexCharts` configuration with two stacked line charts:
+```
+"productionTimespanLineChart": {
+    "tabID": 3,
+    "component": "ApexChartsDouble",
+    "tabPath": "production_dates",
+    "tabIcon": "ShowChart",
+    "upperResultClass": "productionTimespanLineChartUpper",
+    "lowerResultClass": "productionTimespanLineChartLower",
+    "resultClasses": {
+        "productionTimespanLineChartUpper": {
+            "height": "70%",
+            "sparqlQuery": "productionsByDecadeQuery",
+            "facetClass": "perspective2",
+            "filterTarget": "instance",
+            "resultMapper": "mapLineChart",
+            "resultMapperConfig": {
+                "fillEmptyValues": false
+            },
+            "createChartData": "createSingleLineChartData",
+            "title": "Manuscript production by decade",
+            "xaxisTitle": "Decade",
+            "xaxisType": "category",
+            "xaxisTickAmount": 30,
+            "yaxisTitle": "Manuscript count",
+            "seriesTitle": "Manuscript count",
+            "stroke": {
+                "width": 2
+            }
+        },
+        "productionTimespanLineChartLower": {
+            "height": "30%",
+            "sparqlQuery": "productionsByDecadeQueryLower",
+            "facetClass": "perspective2",
+            "filterTarget": "instance",
+            "resultMapper": "mapLineChart",
+            "resultMapperConfig": {
+                "fillEmptyValues": false
+            },
+            "createChartData": "createSingleLineChartData",
+            "title": "Manuscript production by decade",
+            "xaxisTitle": "Decade",
+            "xaxisType": "category",
+            "xaxisTickAmount": 30,
+            "yaxisTitle": "Manuscript count",
+            "seriesTitle": "Manuscript count",
+            "stroke": {
+                "width": 2
+            }
+        }
+    }
+}
+```
+
+An example of a multiple line chart `ApexCharts` component can be seen [here](https://sampo-ui.demo.seco.cs.aalto.fi/en/perspective2/faceted-search/event_dates).
+
+Example multiple line chart `ApexCharts` configuration:
+
+```
+"eventLineChart": {
+    "tabID": 4,
+    "component": "ApexCharts",
+    "tabPath": "event_dates",
+    "tabIcon": "ShowChart",
+    "sparqlQuery": "eventsByDecadeQuery",
+    "facetClass": "perspective2",
+    "filterTarget": "manuscript",
+    "resultMapper": "mapMultipleLineChart",
+    "resultMapperConfig": {
+        "fillEmptyValues": false
+    },
+    "createChartData": "createMultipleLineChartData",
+    "title": "Manuscript events by decade",
+    "xaxisTitle": "Decade",
+    "xaxisType": "category",
+    "xaxisTickAmount": 30,
+    "yaxisTitle": "Count",
+    "seriesTitle": "Count",
+    "stroke": {
+        "curve": "straight",
+        "width": 2
+    },
+    "fill": {
+        "type": "gradient",
+        "gradient": {
+            "shadeIntensity": 1,
+            "inverseColors": false,
+            "opacityFrom": 0.6,
+            "opacityTo": 0.05,
+            "stops": [
+                20,
+                60,
+                100,
+                100
+            ]
+        }
+    }
+}
+```
+
+Example `BarChartRace` configuration:
+```
+"publicationsByDecadeAndGenre": {
+    "tabID": 1,
+    "tabIcon": "CalendarViewDay",
+    "tabPath": "publications_by_decade_and_genre",
+    "component": "BarChartRace",
+    "stepBegin": 1700,
+    "stepEnd": 2020,
+    "stepIncrement": 10,
+    "stepDuration": 3000,
+    "sparqlQuery": "publicationsByDecadeAndGenreQuery",
+    "facetClass": "publications",
+    "filterTarget": "publication",
+    "resultMapper": "makeObjectList",
+    "postprocess": {
+        "func": "toBarChartRaceFormat",
+        "config": {
+            "step": 10
+        }
+    }
+}
+```
 
 #### Networks
+
+An example of a `Network` component can be seen [here](https://sampo-ui.demo.seco.cs.aalto.fi/en/perspective2/faceted-search/network).
 
 Example `Network` configuration:
 ```
