@@ -2,6 +2,9 @@
 1. <a href="#intro">Introduction</a>
 1. <a href="#portal">Portal configuration</a>
 1. <a href="#perspective">Perspective configuration</a>
+    1. <a href="#perspective-config">Perspective configuration files</a>
+    1. <a href="#perspective-sparql">SPARQL query files</a>
+    1. <a href="#perspective-components">Components</a>
 
 <a name="intro" />
 
@@ -44,6 +47,8 @@ After this you are now ready to start setting up the first perspective of this n
 In this section the important directories are:
 * `src/configs/[portalID]/`
 * `src/server/sparql/[portalID]/`
+
+<a name="perspective-config" />
 
 ### Perspective configuration files
 
@@ -142,6 +147,8 @@ In addition to the above properties, there are also some other properties that c
 * `searchField`: This is a boolean value specifying whether a search field should be shown to the user in the facet that can be used to search through the facet values.
 * `pieChartButton`: This is a boolean value specifying whether there should be a pie chart button shown in the facet that can be clicked to open a pie chart depicting the facet values and their instance counts.
 
+<a name="perspective-sparql" />
+
 ### SPARQL query files
 
 The directory `src/server/sparql/[portalID]/` should contain all the SPARQL query files used. The folder contains the file `SparqlQueriesPrefixes.js`, which should be used to  define all the prefixes to be used in the queries. Other files should contain all the queries needed for the perspectives divided to different files by perspective.
@@ -155,3 +162,301 @@ Objects returned by the queries can have the following possible properties:
 * `description`: Description for images to be shown under the image in the client when the image is clicked.
 
 These should be defined in relation to the object type by using double underscores. For example, if you query for a image that you have listed as `image` in the perspective properties, you would bind that image's URL as `image__url` and its description as `image__description`.
+
+<a name="perspective-components" />
+
+### Components
+
+#### Maps
+
+There are two different map components defined in Sampo-UI:
+* `LeafletMap`
+* `Deck`
+
+Example `LeafletMap` configuration:
+```
+"lastKnownLocations": {
+    "tabID": 1,
+    "component": "LeafletMap",
+    "tabPath": "production_places",
+    "tabIcon": "AddLocation",
+    "sparqlQuery": "productionPlacesQuery",
+    "facetClass": "perspective2",
+    "filterTarget": "manuscripts",
+    "resultMapper": "mapPlaces",
+    "facetID": "productionPlace",
+    "showExternalLayers": true,
+    "instanceConfig": {
+        "propertiesQueryBlock": "placePropertiesInfoWindow",
+        "relatedInstances": "manuscriptsProducedAt",
+        "filterTarget": "related__id",
+        "createPopUpContent": "createPopUpContentMMM"
+    }
+}
+```
+
+Example heatmap `Deck` configuration:
+```
+"placesMsProducedHeatmap": {
+    "tabID": 2,
+    "component": "Deck",
+    "tabPath": "production_places_heatmap",
+    "tabIcon": "AddLocation",
+    "sparqlQuery": "productionPlacesQuery",
+    "facetClass": "perspective2",
+    "filterTarget": "manuscripts",
+    "resultMapper": "mapPlaces",
+    "layerType": "heatmapLayer",
+    "heatmapRadiusPixels": 40,
+    "heatmapThreshold": 0.025,
+    "heatmapIntensity": 1
+}
+```
+
+Example arc `Deck` configuration:
+```
+"placesMsMigrations": {
+    "tabID": 6,
+    "component": "Deck",
+    "tabPath": "migrations",
+    "tabIcon": "Redo",
+    "sparqlQuery": "migrationsQuery",
+    "facetClass": "perspective2",
+    "filterTarget": "manuscript",
+    "resultMapper": "makeObjectList",
+    "layerType": "arcLayer",
+    "arcWidthVariable": "instanceCountScaled",
+    "instanceVariable": "manuscript",
+    "showTooltips": true,
+    "postprocess": {
+        "func": "linearScale",
+        "config": {
+            "variable": "instanceCount",
+            "minAllowed": 3,
+            "maxAllowed": 30
+        }
+    }
+}
+```
+
+Perspective object needs to have the property `maps` that defines the coordinates that should be at the center of the map by default and what the default zoom level should be. The `maps` object should have its own property for every map component with the map component result class name as its key. The format should be the following:
+```
+"maps": {
+    "[COMPONENT RESULT CLASS NAME HERE]": {
+        "center": [
+            22.43,
+            10.37
+        ],
+        "zoom": 2
+    }
+}
+```
+
+#### Pie charts
+
+Pie charts can be added using the `ApexCharts` component. Example pie chart `ApexCharts` configuration that also includes the possibility for the user to see the data in bar chart format as well:
+```
+"novelsByProperty": {
+    "tabID": 3,
+    "component": "ApexCharts",
+    "doNotRenderOnMount": true,
+    "tabPath": "pie_chart",
+    "tabIcon": "PieChart",
+    "facetClass": "novels",
+    "dropdownForResultClasses": true,
+    "defaultResultClass": "novelsByOriginalLanguage",
+    "resultClasses": {
+        "novelsByGenre": {
+            "sparqlQuery": "novelsByGenreQuery",
+            "filterTarget": "novel",
+            "resultMapper": "mapPieChart",
+            "sliceVisibilityThreshold": 0.01,
+            "dropdownForChartTypes": true,
+            "chartTypes": [
+                {
+                    "id": "pie",
+                    "createChartData": "createApexPieChartData"
+                },
+                {
+                    "id": "bar",
+                    "createChartData": "createApexBarChartData"
+                }
+            ]
+        },
+        "novelsByOriginalLanguage": {
+            "sparqlQuery": "novelsByOriginalLanguageQuery",
+            "filterTarget": "novel",
+            "resultMapper": "mapPieChart",
+            "sliceVisibilityThreshold": 0.001,
+            "dropdownForChartTypes": true,
+            "chartTypes": [
+                {
+                    "id": "pie",
+                    "createChartData": "createApexPieChartData"
+                },
+                {
+                    "id": "bar",
+                    "createChartData": "createApexBarChartData"
+                }
+            ]
+        }
+    }
+}
+```
+
+Example pie chart `ApexCharts` configuration without the option for user to show the data in bar chart format as well:
+```
+"instacePageWorks": {
+    "tabID": 2,
+    "component": "ApexCharts",
+    "doNotRenderOnMount": true,
+    "tabPath": "activity_chart",
+    "tabIcon": "ShowChart",
+    "facetClass": "people",
+    "sparqlQuery": "worksByDecadeQuery",
+    "resultMapper": "mapPieChart",
+    "filterTarget": "work",
+    "createChartData": "createApexPieChartData",
+    "pageType": "instancePage",
+    "sliceVisibilityThreshold": 0.01,
+    "dropdownForResultClasses": false
+}
+```
+
+#### Bar charts
+
+Bar charts can be added using the `ApexCharts` component just like pie charts. Example bar chart `ApexCharts` configuration that includes the possibility to show the same data also in pie chart format:
+
+```
+"novelsByProperty": {
+    "tabID": 3,
+    "component": "ApexCharts",
+    "doNotRenderOnMount": true,
+    "tabPath": "pie_chart",
+    "tabIcon": "PieChart",
+    "facetClass": "novels",
+    "dropdownForResultClasses": true,
+    "defaultResultClass": "novelsByOriginalLanguage",
+    "resultClasses": {
+        "novelsByGenre": {
+            "sparqlQuery": "novelsByGenreQuery",
+            "filterTarget": "novel",
+            "resultMapper": "mapPieChart",
+            "sliceVisibilityThreshold": 0.01,
+            "dropdownForChartTypes": true,
+            "chartTypes": [
+                {
+                    "id": "pie",
+                    "createChartData": "createApexPieChartData"
+                },
+                {
+                    "id": "bar",
+                    "createChartData": "createApexBarChartData"
+                }
+            ]
+        },
+        "novelsByOriginalLanguage": {
+            "sparqlQuery": "novelsByOriginalLanguageQuery",
+            "filterTarget": "novel",
+            "resultMapper": "mapPieChart",
+            "sliceVisibilityThreshold": 0.001,
+            "dropdownForChartTypes": true,
+            "chartTypes": [
+                {
+                    "id": "pie",
+                    "createChartData": "createApexPieChartData"
+                },
+                {
+                    "id": "bar",
+                    "createChartData": "createApexBarChartData"
+                }
+            ]
+        }
+    }
+}
+```
+
+Example bar chart `ApexCharts` configuration without the option for user to show the data in pie chart format as well:
+```
+"instacePageWorks": {
+    "tabID": 2,
+    "component": "ApexCharts",
+    "doNotRenderOnMount": true,
+    "tabPath": "activity_chart",
+    "tabIcon": "ShowChart",
+    "facetClass": "people",
+    "sparqlQuery": "worksByDecadeQuery",
+    "resultMapper": "mapPieChart",
+    "filterTarget": "work",
+    "createChartData": "createApexBarChartData",
+    "pageType": "instancePage",
+    "sliceVisibilityThreshold": 0.01,
+    "dropdownForResultClasses": false
+}
+```
+
+#### Line charts
+
+
+
+#### Networks
+
+Example `Network` configuration:
+```
+"manuscriptInstancePageNetwork": {
+    "tabID": 1,
+    "component": "Network",
+    "tabPath": "network",
+    "tabIcon": "BubbleChart",
+    "pageType": "instancePage",
+    "sparqlQuery": "manuscriptInstancePageNetworkLinksQuery",
+    "sparqlQueryNodes": "manuscriptNetworkNodesQuery",
+    "useNetworkAPI": true,
+    "limit": 200,
+    "optimize": 1.2,
+    "preprocess": "preprocessPageRank",
+    "style": [
+        {
+            "selector": "node",
+            "style": {
+                "shape": "ellipse",
+                "label": "data(prefLabel)"
+            }
+        },
+        {
+            "selector": "edge",
+            "style": {
+                "curve-style": "bezier",
+                "target-arrow-shape": "triangle",
+                "target-arrow-color": "#999",
+                "color": "#555",
+                "font-size": "6",
+                "text-valign": "top",
+                "text-halign": "center",
+                "edge-text-rotation": "autorotate",
+                "text-background-opacity": 1,
+                "text-background-color": "white",
+                "text-background-shape": "roundrectangle"
+            }
+        }
+    ],
+    "layout": {
+        "name": "cose",
+        "idealEdgeLength": 100,
+        "nodeOverlap": 20,
+        "refresh": 20,
+        "fit": true,
+        "padding": 30,
+        "randomize": false,
+        "componentSpacing": 100,
+        "nodeRepulsion": 400000,
+        "edgeElasticity": 100,
+        "nestingFactor": 5,
+        "gravity": 80,
+        "numIter": 1347,
+        "initialTemp": 200,
+        "coolingFactor": 0.95,
+        "minTemp": 1
+    }
+}
+```
