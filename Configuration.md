@@ -199,7 +199,7 @@ Example `LeafletMap` configuration:
 
 `Deck` component renders a map a configurable layer over it. The `Deck` component can be configured to have a heatmap layer or arc layer where 3D arcs are drown over the map.
 
-An example of a heatmap `Deck` component can be seen [here](https://sampo-ui.demo.seco.cs.aalto.fi/en/perspective2/faceted-search/production_places_heatmap). 
+An example of a heatmap `Deck` component can be seen [here](https://sampo-ui.demo.seco.cs.aalto.fi/en/perspective2/faceted-search/production_places_heatmap). The heatmap rendered by the `Deck` component can be configured by using the optional properties `heatmapRadiusPixels`, `heatmapThreshold` and `heatmapIntensity`. If these variables are not given any values, the library defaults are used.
 
 Example heatmap `Deck` configuration:
 ```
@@ -247,6 +247,24 @@ Example arc layer `Deck` configuration:
 }
 ```
 
+The translations for arc layer `Deck` components should have the following format:
+```
+"deckGlMap": {
+    "arcColouring": "Arc colouring:",
+    "showMoreInformation": "Click to show more information.",
+    "peopleMigrations": {
+        "legendTitle": "Arc colouring",
+        "legendFrom": "Person birth place",
+        "legendTo": "Person death place",
+        "from": "Birth place:",
+        "to": "Death place:",
+        "count": "Person count",
+        "listHeadingSingleInstance": "Person:",
+        "listHeadingMultipleInstances": "People:"
+    }
+}
+```
+
 Perspective object needs to have the property `maps` that defines the coordinates that should be at the center of the map by default and what the default zoom level should be. The `maps` object should have its own property for every map component with the map component result class name as its key. The format should be the following:
 ```
 "maps": {
@@ -260,9 +278,17 @@ Perspective object needs to have the property `maps` that defines the coordinate
 }
 ```
 
+<a name="pie" />
+
 #### Pie charts
 
-Pie charts can be added using the `ApexCharts` component. Example pie chart `ApexCharts` configuration that also includes the possibility for the user to see the data in bar chart format as well:
+Pie charts can be added using the `ApexCharts` component. A single pie chart component can have multiple properties that can be rendered. The user can switch between these perspectives by using a dropdown menu when it is enabled with `dropdownForResultClasses`. 
+
+Since bar charts and pie charts  use the same `ApexCharts`, both a pie chart and bar chart can be configured for the same property query by listing both chart types in the `chartTypes` array. 
+
+The minimum threshold for showing a property value and its instance count can be configured using `sliceVisibilityThreshold` that expects a number specifying the minimum ratio of instance count to the total count for all values. If the instance count's ratio is lower than this, it is grouped with other such values under the label 'Other' in the pie/bar chart.
+
+Example pie chart `ApexCharts` configuration that also includes the possibility for the user to see the data in bar chart format as well:
 ```
 "novelsByProperty": {
     "tabID": 3,
@@ -331,9 +357,28 @@ Example pie chart `ApexCharts` configuration without the option for user to show
 }
 ```
 
+Translations for pie and bar charts should be provided in the `apexCharts` property in the translation file:
+```
+"apexCharts": {
+    "grouping": "Group by:",
+    "by": "by",
+    "property": "X-axis:",
+    "numberOfNovels": "Number of novels",
+    "chartType": "Chart type:",
+    "pie": "pie chart",
+    "bar": "bar chart",
+    "resultClasses": {
+        "novelsByGenre": "genre",
+        "novelsByOriginalLanguage": "original language"
+    }
+}
+```
+
 #### Bar charts
 
-Bar charts can be added using the `ApexCharts` component just like pie charts. Example bar chart `ApexCharts` configuration that includes the possibility to show the same data also in pie chart format:
+Bar charts can be added using the `ApexCharts` component just like pie charts. For more information on configuration options, see the previous [pie chart section](#pie).
+
+Example bar chart `ApexCharts` configuration that includes the possibility to show the same data also in pie chart format:
 
 ```
 "novelsByProperty": {
