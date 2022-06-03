@@ -173,7 +173,7 @@ There are two different map components defined in Sampo-UI:
 * `LeafletMap`
 * `Deck`
 
-`leafletMap` component renders a map with clickable leaflets. An example of a `leafletMap` component can be seen [here](https://sampo-ui.demo.seco.cs.aalto.fi/en/perspective2/faceted-search/production_places). 
+`LeafletMap` component renders a map with clickable leaflets. An example of a `LeafletMap` component can be seen [here](https://sampo-ui.demo.seco.cs.aalto.fi/en/perspective2/faceted-search/production_places). 
 
 Example `LeafletMap` configuration:
 ```
@@ -193,6 +193,27 @@ Example `LeafletMap` configuration:
         "relatedInstances": "manuscriptsProducedAt",
         "filterTarget": "related__id",
         "createPopUpContent": "createPopUpContentMMM"
+    }
+}
+```
+
+A `LeafletMap` component can also be included on an instance page by defining `pageType` to be `instancePage`. An example of a `LeaftletMap` component on an instance page can be seen [here](https://dev.loytosampo.fi/en/finds/page/km_40567-1/nearby_finds).
+
+Example instance page `LeafletMap` configuration:
+```
+"findInstancePageNearbyFinds": {
+    "tabID": 2,
+    "component": "LeafletMap",
+    "showInstanceCountInClusters": false,
+    "showExternalLayers": true,
+    "customMapControl": true,
+    "pageType": "instancePage",
+    "tabPath": "nearby_finds",
+    "tabIcon": "AddLocation",
+    "sparqlQuery": "nearbyFindsQuery",
+    "resultMapper": "makeObjectList",
+    "instanceConfig": {
+        "createPopUpContent": "createPopUpContentFindSampo"
     }
 }
 ```
@@ -282,7 +303,7 @@ Perspective object needs to have the property `maps` that defines the coordinate
 
 #### Pie charts
 
-Pie charts can be added using the `ApexCharts` component. A single pie chart component can have multiple properties that can be rendered. The user can switch between these perspectives by using a dropdown menu when it is enabled with `dropdownForResultClasses`. 
+Pie charts can be added using the `ApexCharts` component. A single pie chart component can have multiple properties that can be rendered. The user can switch between these perspectives by using a dropdown menu when it is enabled with `dropdownForResultClasses`. An example of a pie chart component can be seen [here](https://dev.loytosampo.fi/en/finds/faceted-search/pie_chart). 
 
 Since bar charts and pie charts  use the same `ApexCharts`, both a pie chart and bar chart can be configured for the same property query by listing both chart types in the `chartTypes` array. 
 
